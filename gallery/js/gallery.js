@@ -10,7 +10,7 @@ import { pieceText, introText, nextRoomText } from './walltext.js';
 const EYE_HEIGHT = 1.55;
 const LAMP_HEIGHT = 3.28;
 const LAMP_REACH = 2.1; // how far the track sits out from the wall
-const TEXT_WIDTH = 1.7;
+const TEXT_WIDTH = 1.95;
 const ART_TEXT_GAP = 0.55;
 const BAY_GAP = 2.3;
 const NEIGHBOR_LIGHT = 0.2; // the next works stay faintly lit, so you know where to walk
@@ -140,16 +140,23 @@ export class Gallery {
         const artW = artH * aspect;
 
         const text = pieceText(piece, textWidth);
+        const style = this.room.frame;
         const textOnLeft = index % 2 === 1; // alternate so the walk has a rhythm
 
-        let artX, artY, textX, textY, stop, right;
+        let artX, artY, textX, textY, stop, right, viewY, viewH;
 
         if (portrait) {
-            const artBottom = 2.05;
-            artX = left + Math.max(artW, text.width) / 2;
-            artY = artBottom + artH / 2;
-            textX = left + Math.max(artW, text.width) / 2;
-            textY = Math.max(artBottom - 0.2 - text.height / 2, text.height / 2 + 0.1);
+            // On a phone the text hangs under the work. Stack the framed work, a gap, then the text,
+            // measured from the frame's outer edge so the two can never touch, and keep it off the floor.
+            const outerH = artH + frameMargin(artW, artH, style) * 2;
+            const gap = 0.24;
+            viewH = outerH + gap + text.height;
+            viewY = Math.max(2.05, viewH / 2 + 0.15);
+            const top = viewY + viewH / 2;
+
+            artX = textX = left + Math.max(artW, text.width) / 2;
+            artY = top - outerH / 2;
+            textY = top - outerH - gap - text.height / 2;
             stop = artX;
             right = left + Math.max(artW, text.width);
         } else {
@@ -162,7 +169,6 @@ export class Gallery {
         }
 
         const group = new THREE.Group();
-        const style = this.room.frame;
 
         const { outerW, outerH } = this.addFrame(group, artW, artH, artX, artY, style);
 
@@ -175,7 +181,7 @@ export class Gallery {
         this.roomGroup.add(group);
 
         const bay = {
-            kind: 'piece', piece, art, textMesh, x: stop, right,
+            kind: 'piece', piece, art, textMesh, x: stop, right, viewY, viewH,
             artX, artY, artW, artH, lit: 0, textLit: 0,
             shadow: new THREE.Vector4(artX, artY, outerW / 2, outerH / 2),
             lamps: [
@@ -196,6 +202,7 @@ export class Gallery {
 
         const bay = {
             kind: intro ? 'intro' : 'next', nextRoom, textMesh, x, right: x + text.width / 2,
+            viewY: y, viewH: text.height,
             lit: 0, textLit: 0, shadow: null,
             lamps: [
                 this.addLamp(group, x, y, Math.max(text.width, text.height) * 0.72, 0.6),
@@ -218,8 +225,7 @@ export class Gallery {
 
     addFrame(group, artW, artH, x, y, style)
     {
-        const mount = style === 'paper' ? Math.min(artW, artH) * 0.085 : 0;
-        const width = style === 'gilt' ? 0.075 : 0.03;
+        const { mount, width, bevel } = frameParts(artW, artH, style);
         const innerW = artW + mount * 2;
         const innerH = artH + mount * 2;
         const outerW = innerW + width * 2;
@@ -240,7 +246,6 @@ export class Gallery {
         hole.closePath();
         shape.holes.push(hole);
 
-        const bevel = style === 'gilt' ? 0.03 : 0.004;
         const geometry = new THREE.ExtrudeGeometry(shape, {
             depth: style === 'gilt' ? 0.04 : 0.06, bevelEnabled: true, bevelSize: bevel, bevelThickness: style === 'gilt' ? 0.05 : bevel, bevelSegments: 4,
         });
@@ -313,11 +318,13 @@ export class Gallery {
     }
 
     // How far back to stand so a whole bay fits on screen.
-    viewDistance()
+    // On a phone the work and its text are stacked, so the height has to fit too, clear of the header and footer.
+    viewDistance(bay)
     {
         const tan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
         const needW = this.portrait ? 2.75 : 6.5;
-        return Math.max(needW / (2 * tan * this.camera.aspect), 6.5);
+        const needH = this.portrait && bay?.viewH ? bay.viewH / 0.62 : 0;
+        return Math.max(needW / (2 * tan * this.camera.aspect), needH / (2 * tan), 6.5);
     }
 
     closeDistance(bay)
@@ -393,6 +400,22 @@ export class Gallery {
         if (this.dust) this.dust.material.uniforms.uCenterX.value = centerX;
         this.renderer.render(this.scene, this.camera);
     }
+}
+
+// the mount, moulding and bevel around a work, shared by the frame and the phone layout
+function frameParts(artW, artH, style)
+{
+    return {
+        mount: style === 'paper' ? Math.min(artW, artH) * 0.085 : 0,
+        width: style === 'gilt' ? 0.075 : 0.03,
+        bevel: style === 'gilt' ? 0.03 : 0.004,
+    };
+}
+
+function frameMargin(artW, artH, style)
+{
+    const { mount, width, bevel } = frameParts(artW, artH, style);
+    return mount + width + bevel;
 }
 
 export { EYE_HEIGHT };

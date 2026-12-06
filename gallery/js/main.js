@@ -52,10 +52,7 @@ function buildRoomList()
         const button = document.createElement('button');
         button.className = 'room';
 
-        const swatch = document.createElement('span');
-        swatch.className = 'swatch';
-        swatch.style.background = room.wall;
-        button.append(swatch, room.name);
+        button.append(room.name);
 
         button.addEventListener('click', () => {
             toggleRoomList(false);
@@ -69,7 +66,7 @@ function toggleRoomList(open)
 {
     $('rooms').hidden = !open;
     $('rooms-toggle').setAttribute('aria-expanded', open);
-    $('rooms-toggle').textContent = open ? 'Close' : 'Rooms';
+    $('rooms-toggle').textContent = open ? 'Close' : 'View other departments';
 }
 
 function loadTexture(piece)
@@ -124,7 +121,7 @@ async function enterRoom(index)
     view.stop = view.walk = 0;
     view.closer = null;
     view.x = view.lookX = gallery.bays[0].x;
-    view.z = gallery.viewDistance();
+    view.z = gallery.viewDistance(gallery.bays[0]);
     currentBay = -1;
 
     document.querySelectorAll('.room').forEach((button, i) => {
@@ -413,10 +410,12 @@ function frame(timestamp)
     }
 
     let targetX = xAlongWall(view.walk);
-    let targetY = gallery.portrait ? 2.05 : EYE_HEIGHT;
-    let targetZ = gallery.viewDistance();
+    const bay = gallery.bays[nearest];
+    const phoneY = bay?.viewY ?? 2.05; // on a phone, aim at the middle of the work and its text
+    let targetY = gallery.portrait ? phoneY : EYE_HEIGHT;
+    let targetZ = gallery.viewDistance(bay);
     let lookX = targetX;
-    let lookY = gallery.portrait ? 2.05 : EYE_HEIGHT - 0.28; // a touch low, so the floor's reflections are in the picture
+    let lookY = gallery.portrait ? phoneY : EYE_HEIGHT - 0.28; // a touch low, so the floor's reflections are in the picture
 
     // a small sway with the pointer is enough to show the frames have depth
     view.driftX = damp(view.driftX, reducedMotion ? 0 : view.pointerX, 2.2, dt);

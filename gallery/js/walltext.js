@@ -8,7 +8,7 @@ function newBlock(widthM)
 {
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(widthM * PX_PER_METER);
-    canvas.height = 2400;
+    canvas.height = 3200;
 
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#fff';
@@ -90,28 +90,28 @@ export function pieceText(piece, widthM)
     const { ctx, canvas } = block;
 
     const title = piece.title.replace(/\s*\([^)]*\)/g, '').toUpperCase(); // long translated asides crush the type
-    const size = titleSize(ctx, title, canvas.width, 148, 3);
-    drawLines(block, title, { font: `${size}px Anton`, size, leading: 1.14, tracking: size * 0.012, after: 34 });
+    const size = titleSize(ctx, title, canvas.width, 172, 3);
+    drawLines(block, title, { font: `${size}px Anton`, size, leading: 1.12, tracking: size * 0.012, after: 38 });
 
     const artist = piece.artistDisplayName || piece.culture || piece.department;
-    drawLines(block, artist, { font: 'italic 66px Newsreader', size: 66, leading: 1.2, after: 4 });
+    drawLines(block, artist, { font: 'italic 78px Newsreader', size: 78, leading: 1.2, after: 6 });
     if (piece.artistDisplayBio) {
-        drawLines(block, piece.artistDisplayBio, { font: '42px Newsreader', size: 42, leading: 1.3, alpha: 0.72 });
+        drawLines(block, piece.artistDisplayBio, { font: '52px Newsreader', size: 52, leading: 1.3, alpha: 0.82 });
     }
-    block.y += 40;
+    block.y += 48;
 
     if (piece.description) {
-        drawLines(block, piece.description, { font: '56px Newsreader', size: 56, leading: 1.36, after: 40 });
+        drawLines(block, piece.description, { font: '68px Newsreader', size: 68, leading: 1.38, after: 48 });
     }
 
     const details = [piece.objectDate, piece.medium, piece.dimensions].filter(Boolean).join('. ');
-    drawLines(block, details, { font: '42px Newsreader', size: 42, leading: 1.34, alpha: 0.78, after: 8 });
+    drawLines(block, details, { font: '54px Newsreader', size: 54, leading: 1.36, alpha: 0.9, after: 14 });
     if (piece.creditLine) {
-        drawLines(block, piece.creditLine, { font: '42px Newsreader', size: 42, leading: 1.34, alpha: 0.78 });
+        drawLines(block, piece.creditLine, { font: '48px Newsreader', size: 48, leading: 1.36, alpha: 0.84 });
     }
     if (piece.descriptionIsWikipedia) {
-        block.y += 8;
-        drawLines(block, 'Text from Wikipedia, CC BY-SA 4.0', { font: 'italic 34px Newsreader', size: 34, leading: 1.3, alpha: 0.6 });
+        block.y += 12;
+        drawLines(block, 'Text from Wikipedia, CC BY-SA 4.0', { font: 'italic 42px Newsreader', size: 42, leading: 1.3, alpha: 0.72 });
     }
 
     return finish(block);
@@ -125,8 +125,8 @@ export function introText(room, count, widthM)
     const name = room.name.toUpperCase();
     const size = titleSize(ctx, name, canvas.width, 300, 3);
     drawLines(block, name, { font: `${size}px Anton`, size, leading: 1.14, tracking: size * 0.012, after: 50 });
-    drawLines(block, room.intro, { font: '66px Newsreader', size: 66, leading: 1.34, after: 40 });
-    drawLines(block, `${count} works on this wall.`, { font: 'italic 48px Newsreader', size: 48, leading: 1.3, alpha: 0.75 });
+    drawLines(block, room.intro, { font: '76px Newsreader', size: 76, leading: 1.36, after: 44 });
+    drawLines(block, `${count} works on this wall.`, { font: 'italic 58px Newsreader', size: 58, leading: 1.3, alpha: 0.85 });
 
     return finish(block);
 }
@@ -136,7 +136,7 @@ export function nextRoomText(room, widthM)
     const block = newBlock(widthM);
     const { ctx, canvas } = block;
 
-    drawLines(block, 'Next room', { font: 'italic 72px Newsreader', size: 72, leading: 1.3, after: 16 });
+    drawLines(block, 'Next room', { font: 'italic 84px Newsreader', size: 84, leading: 1.3, after: 16 });
 
     const name = room.name.toUpperCase();
     const size = titleSize(ctx, name, canvas.width, 240, 3);

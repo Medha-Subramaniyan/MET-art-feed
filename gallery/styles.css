@@ -58,20 +58,13 @@ html, body {
     pointer-events: none;
     transition: opacity 400ms var(--ease-out);
 }
-.top { top: 0; z-index: 3; }
+.top { top: 0; z-index: 3; align-items: center; justify-content: flex-end; padding-top: max(var(--edge), env(safe-area-inset-top)); }
 .bottom { bottom: 0; z-index: 1; align-items: flex-end; padding-bottom: max(var(--edge), env(safe-area-inset-bottom)); }
 .top > *, .bottom a, .bottom button { pointer-events: auto; }
 
 body.closer .top { opacity: 0.35; }
 body.closer .hint { opacity: 0; }
 
-.mark {
-    font-family: var(--display);
-    font-weight: 400;
-    font-size: 1.15rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-}
 
 .link, .step {
     appearance: none;
@@ -89,6 +82,29 @@ body.closer .hint { opacity: 0; }
     padding-bottom: 1px;
 }
 .link:hover, .step:hover { color: var(--ink); }
+
+/* the one control people need to find: a clear, labelled button, not a quiet link */
+.cta {
+    appearance: none;
+    background: oklch(0.15 0.006 70 / 0.55);
+    border: 1px solid oklch(0.92 0.012 85 / 0.45);
+    border-radius: 999px;
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    padding: 0.55rem 1.15rem;
+    cursor: pointer;
+    white-space: nowrap;
+    backdrop-filter: blur(6px);
+    transition: background-color 250ms var(--ease-out), border-color 250ms var(--ease-out), color 250ms var(--ease-out);
+}
+.cta:hover, .cta[aria-expanded="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--night);
+}
 :focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
 
 .now {
@@ -142,10 +158,7 @@ body.closer .hint { opacity: 0; }
 
 .room {
     appearance: none;
-    display: grid;
-    grid-template-columns: 1.1rem 1fr;
-    align-items: center;
-    gap: 0.9rem;
+    display: block;
     width: 100%;
     padding: 0.55rem 0;
     background: none;
@@ -163,12 +176,6 @@ body.closer .hint { opacity: 0; }
 }
 .room:hover, .room[aria-current="true"] { color: var(--ink); }
 .room:hover { transform: translateX(6px); }
-.swatch {
-    width: 1.1rem;
-    height: 1.1rem;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 1px var(--hairline);
-}
 
 .status {
     position: fixed;
@@ -199,6 +206,7 @@ body.closer .hint { opacity: 0; }
     .hint { display: none; }
     .now { flex-wrap: wrap; gap: 0.1rem 0.6rem; }
     .now-title { max-width: 62vw; }
+    .cta { font-size: 0.9rem; padding: 0.45rem 0.9rem; }
 }
 
 @media (hover: none) {
