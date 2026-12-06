@@ -1,0 +1,7 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "rewrites": [
+        { "source": "/met-image/:path*", "destination": "https://images.metmuseum.org/CRDImages/:path*" },
+        { "source": "/met-api/:path*", "destination": "https://collectionapi.metmuseum.org/public/collection/:path*" }
+    ]
+}

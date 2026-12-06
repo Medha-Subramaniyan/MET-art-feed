@@ -1,6 +1,6 @@
 // Everything that talks to the outside world: the Met API and Wikipedia.
 
-const MET = '/met-api'; // through our own server: see the note at the top of server.mjs
+const MET = '/met-api'; // same-origin: server.mjs locally, a rewrite in vercel.json when deployed
 const MET_IMAGES = 'https://images.metmuseum.org/CRDImages/';
 const PIECES_PER_ROOM = 8;
 const MAX_OBJECTS_CHECKED = 20; // departments with few images shouldn't turn into a flood of requests
@@ -41,7 +41,7 @@ export async function getRoomPieces(room)
 
 export function imageUrl(metUrl)
 {
-    return `/met-image?path=${encodeURIComponent(metUrl.replace(MET_IMAGES, ''))}`;
+    return `/met-image/${metUrl.replace(MET_IMAGES, '').split('/').map(encodeURIComponent).join('/')}`;
 }
 
 async function searchIds(deptId, extraParams)

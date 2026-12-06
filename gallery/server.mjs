@@ -5,6 +5,8 @@
 // can also start refusing a browser after a burst of requests, and those refusals have no CORS header.
 // Asking from here avoids CORS altogether, and keeps a copy so each thing is only requested once.
 //
+// When deployed, vercel.json does the same job with rewrites, so these URLs work in both places.
+//
 // Run with: node server.mjs
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -100,8 +102,8 @@ createServer(async (req, res) => {
         const url = new URL(req.url, `http://localhost:${PORT}`);
         const apiPath = url.pathname.slice('/met-api/'.length);
 
-        if (url.pathname === '/met-image') {
-            const path = url.searchParams.get('path');
+        if (url.pathname.startsWith('/met-image/')) {
+            const path = decodeURIComponent(url.pathname.slice('/met-image/'.length));
             if (safePath(path)) await proxy(MET_IMAGES + path, res);
             else res.writeHead(400).end('Not a Met image path');
         } else if (url.pathname.startsWith('/met-api/')) {
